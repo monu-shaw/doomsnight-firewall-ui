@@ -278,4 +278,5 @@ lib/
 - [GitHub Repository](https://github.com/monu-shaw/doomsnight-firewall-ui)
 - [Live Deployed App](https://doomsnight-firewall-ui.vercel.app/)
 - [Hugging Face Firewall API](https://huggingface.co/spaces/monushaw/doomsnight-firewall-api)
+- [Colab Notebook](https://colab.research.google.com/drive/1XHScz4d7l8IkeT5PAjo9k56WWJxsn4rD?usp=sharing)
 - [Model and FAISS Weights](https://huggingface.co/monushaw/doomsnight-prompt-firewall)
