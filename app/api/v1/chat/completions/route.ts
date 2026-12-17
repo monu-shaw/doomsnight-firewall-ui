@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error: {
-            message: "Prompt blocked by Doomsnight AI Firewall.",
+            message: "Prompt blocked by Doomsnight AI Firewall. ",
             type: "firewall_policy_violation",
             code: "prompt_injection_detected",
             blocked_by: verdict.blocked_by,

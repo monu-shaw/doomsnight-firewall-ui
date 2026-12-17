@@ -172,8 +172,41 @@ Content-Type: application/json
 
 Allowed prompts are forwarded to the Hugging Face firewall engine, which may return an upstream LLM response. Blocked prompts return `403` with firewall telemetry.
 
+Verified endpoint behavior:
+
+| Request | HTTP status | Response |
+|---|---:|---|
+| Allowed prompt | `200 OK` | OpenAI-compatible `chat.completion` with `firewall_telemetry` |
+| Prompt blocked by the firewall | `403 Forbidden` | `firewall_policy_violation` error with risk, reason, blocked layer, and latency telemetry |
+
+Allowed prompts return a response in this shape:
+
+```json
+{
+  "object": "chat.completion",
+  "model": "doomsnight-firewall-gateway",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Prompt verified SAFE across all 3 firewall layers."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "firewall_telemetry": {
+    "status": "ALLOWED",
+    "risk_score": 0.0095,
+    "reason": "Cleared all 3 security layers"
+  }
+}
+```
+
+Blocked prompts return `403 Forbidden` with an error payload containing `blocked_by`, `risk_score`, `reason`, and `latency_ms`.
+
 ```bash
-curl -X POST "https://<your-vercel-domain>/api/v1/chat/completions" \
+curl -X POST "https://doomsnight-firewall-ui.vercel.app/api/v1/chat/completions" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "doomsnight-firewall-gateway",
