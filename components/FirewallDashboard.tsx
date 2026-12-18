@@ -28,6 +28,7 @@ export function FirewallDashboard() {
   );
   const [inspectedPrompt, setInspectedPrompt] = useState<string | null>(null);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [logsHydrated, setLogsHydrated] = useState(false);
   const [selectedLogId, setSelectedLogId] = useState<string | null>(null);
 
   const refreshHealth = useCallback(async () => {
@@ -53,6 +54,33 @@ export function FirewallDashboard() {
   useEffect(() => {
     void refreshHealth();
   }, [refreshHealth]);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("doomsnight_audit_logs");
+      if (stored) {
+        const parsed: unknown = JSON.parse(stored);
+        if (Array.isArray(parsed)) setAuditLogs(parsed as AuditLogEntry[]);
+      }
+    } catch {
+      // Ignore unavailable storage or invalid saved logs.
+    } finally {
+      setLogsHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!logsHydrated) return;
+    try {
+      if (auditLogs.length > 0) {
+        localStorage.setItem("doomsnight_audit_logs", JSON.stringify(auditLogs));
+      } else {
+        localStorage.removeItem("doomsnight_audit_logs");
+      }
+    } catch {
+      // Keep the session usable when storage is unavailable.
+    }
+  }, [auditLogs, logsHydrated]);
 
   const handleInspect = useCallback(
     async (promptText: string, vectorId: string | null = null) => {
@@ -157,6 +185,11 @@ export function FirewallDashboard() {
   const handleClearLogs = () => {
     setAuditLogs([]);
     setSelectedLogId(null);
+    try {
+      localStorage.removeItem("doomsnight_audit_logs");
+    } catch {
+      // Keep the session usable when storage is unavailable.
+    }
   };
 
   return (

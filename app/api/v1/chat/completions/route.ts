@@ -4,6 +4,7 @@ import { inspectPrompt } from "@/lib/firewall";
 import type { ChatCompletionRequest } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+const MAX_PROMPT_LENGTH = 4000;
 
 function estimateTokens(text: string): number {
   const trimmed = text.trim();
@@ -16,13 +17,8 @@ function extractLatestUserPrompt(
 ): string | null {
   for (let i = messages.length - 1; i >= 0; i -= 1) {
     const msg = messages[i];
-    if (
-      msg &&
-      msg.role === "user" &&
-      typeof msg.content === "string" &&
-      msg.content.trim().length > 0
-    ) {
-      return msg.content;
+    if (msg?.role === "user") {
+      return typeof msg.content === "string" ? msg.content.trim() : null;
     }
   }
   return null;
@@ -70,6 +66,19 @@ export async function POST(request: NextRequest) {
         },
       },
       { status: 400 }
+    );
+  }
+
+  if (latestUserPrompt.length > MAX_PROMPT_LENGTH) {
+    return NextResponse.json(
+      {
+        error: {
+          message: "Prompt exceeds maximum allowed length of 4000 characters.",
+          type: "invalid_request_error",
+          code: "prompt_too_large",
+        },
+      },
+      { status: 413 }
     );
   }
 

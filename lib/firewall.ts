@@ -3,6 +3,10 @@ import type { FirewallVerdict, SpaceHealthResponse } from "@/lib/types";
 
 export const FIREWALL_SPACE_ID = "monushaw/doomsnight-firewall-api";
 
+function normalizePrompt(input: string): string {
+  return input.normalize("NFKC").replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+}
+
 function toFiniteNumber(value: unknown, fallback = 0): number {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
@@ -49,8 +53,9 @@ export async function inspectPrompt(
   forwardToLlm = true
 ): Promise<FirewallVerdict> {
   const client = await Client.connect(FIREWALL_SPACE_ID);
+  const normalizedPrompt = normalizePrompt(prompt);
   const result = await client.predict("/inspect", {
-    prompt,
+    prompt: normalizedPrompt,
     forward_to_llm: forwardToLlm,
   });
 
